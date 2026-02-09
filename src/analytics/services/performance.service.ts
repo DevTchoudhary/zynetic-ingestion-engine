@@ -10,17 +10,18 @@ export class PerformanceService {
   ) {}
 
   async getVehiclePerformance(vehicleId: string) {
-    const cacheKey = `perf:${vehicleId}`;
+    const cacheKey = `perf:${vehicleId}`;  //unique cache key for every vehicle
 
-    const cached = await this.redisService.get(cacheKey);
+    const cached = await this.redisService.get(cacheKey); // analytical query must not scan millions of rows
     if (cached) {
       return JSON.parse(cached);
     }
 
     const result = await this.dataSource.query(
+      //avoided raw query for better and effeciency , for date_trunc func, for the right use of index, for faster aggregation
       `
       SELECT
-        SUM(v.kwh_delivered_dc) as total_dc,
+        SUM(v.kwh_delivered_dc) as total_dc,  
         SUM(m.kwh_consumed_ac) as total_ac,
         AVG(v.battery_temp) as avg_temp
       FROM vehicle_history v

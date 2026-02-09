@@ -47,6 +47,7 @@ export class KafkaConsumer implements OnModuleInit {
     console.log('📝 Writing METER to DB');
 
     await this.dataSource.query(
+      // cold storage because if we want audit , analytics or history this will not be updated!!
       `
       INSERT INTO meter_history
       (meter_id, kwh_consumed_ac, voltage, timestamp)
@@ -56,6 +57,7 @@ export class KafkaConsumer implements OnModuleInit {
     );
 
     await this.dataSource.query(
+      // Upsert : hot storage if no id then insert if already available then update!! becuase dashboard need the latest Voltage so maintain the lastest state here !!
       `
       INSERT INTO live_meter
       (meter_id, kwh_consumed_ac, voltage, updated_at)
